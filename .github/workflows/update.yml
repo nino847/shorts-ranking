@@ -1,0 +1,44 @@
+name: update-ranking
+on:
+  schedule:
+    - cron: "0 23 * * *"   # 日本時間 8:00  全部更新
+    - cron: "0 5 * * *"    # 日本時間 14:00 数字だけ
+    - cron: "0 11 * * *"   # 日本時間 20:00 数字だけ
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "full / refresh"
+        default: "refresh"
+permissions:
+  contents: write
+concurrency:
+  group: update-ranking
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: collect
+        env:
+          TZ: Asia/Tokyo
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          MY_CHANNELS: ${{ secrets.MY_CHANNELS }}
+        run: |
+          MODE="${{ github.event.inputs.mode }}"
+          if [ -z "$MODE" ]; then
+            if [ "${{ github.event.schedule }}" = "0 23 * * *" ]; then MODE=full; else MODE=refresh; fi
+          fi
+          python -X utf8 collect.py "$MODE"
+      - name: save
+        run: |
+          git config user.name "ranking-bot"
+          git config user.email "ranking-bot@users.noreply.github.com"
+          git add data history
+          git diff --cached --quiet || git commit -m "update $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M')"
+          git push

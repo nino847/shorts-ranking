@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ショート ジャンル別ランキング</title>
+<meta name="theme-color" content="#111111">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--tx:#1a1a1a;--tx2:#666;--tx3:#999;--bd:#e4e2dc;--ac:#d9342b;--up:#1f8a4c;--dn:#c0392b;--chip:#efede7;--mine:#fff4d6;--mineb:#e6b422;--hot:#ffe8e6;--hott:#b3261e;--new:#e8f0ff;--newt:#1d4ed8}
+@media (prefers-color-scheme:dark){:root{--bg:#121212;--card:#1c1c1c;--tx:#eee;--tx2:#aaa;--tx3:#777;--bd:#2c2c2c;--chip:#262626;--mine:#3a3011;--mineb:#c9a227;--hot:#3b1a18;--hott:#ff8a80;--new:#172440;--newt:#8ab4ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI",sans-serif;font-size:15px;-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 12px 6px;border-bottom:1px solid var(--bd)}
+h1{font-size:17px;margin:0 0 2px;font-weight:600}
+.sub{font-size:12px;color:var(--tx3)}
+.demo{background:#ffecb3;color:#6b4e00;font-size:12px;padding:6px 10px;border-radius:8px;margin:6px 0 0}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:7px 13px;font-size:14px;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.chip.sm{padding:4px 10px;font-size:13px}
+.bar{display:flex;align-items:center;gap:8px;padding:6px 0 2px;font-size:13px;color:var(--tx2)}
+select{font-size:14px;padding:5px 8px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+main{padding:6px 10px 90px;max-width:760px;margin:0 auto}
+.row{display:grid;grid-template-columns:34px 54px minmax(0,1fr);gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:9px;margin:7px 0;cursor:pointer}
+.row.mine{background:var(--mine);border-color:var(--mineb)}
+.rk{text-align:center;font-weight:700;font-size:19px;line-height:1.1}
+.mv{font-size:11px;font-weight:600;margin-top:3px}
+.up{color:var(--up)}.dn{color:var(--dn)}.nw{color:var(--newt)}
+.th{width:54px;height:96px;border-radius:7px;background:var(--chip);object-fit:cover;display:block}
+.tt{font-size:14px;line-height:1.35;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ch{font-size:12px;color:var(--tx2);margin:3px 0 0}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 0}
+.tag{font-size:11px;padding:2px 7px;border-radius:999px;background:var(--chip);color:var(--tx2)}
+.tag.hot{background:var(--hot);color:var(--hott)}
+.tag.me{background:var(--mineb);color:#1a1a1a}
+.tag.nw{background:var(--new);color:var(--newt)}
+.st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px}
+.st div{font-size:11px;color:var(--tx3)}
+.st b{display:block;font-size:14px;color:var(--tx);font-weight:600}
+.st .key b{color:var(--ac)}
+.det{grid-column:1/-1;border-top:1px dashed var(--bd);padding-top:8px;margin-top:2px;font-size:13px}
+.cm{padding:6px 0;border-bottom:1px solid var(--bd)}
+.cm:last-child{border:0}
+.cm small{color:var(--tx3)}
+.open{display:inline-block;margin-top:8px;padding:7px 14px;border-radius:8px;background:var(--ac);color:#fff;text-decoration:none;font-size:13px}
+.panel{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:8px 0}
+.panel h2{font-size:15px;margin:0 0 8px}
+.wd{display:flex;flex-wrap:wrap;gap:6px}
+.wd span{background:var(--chip);border-radius:8px;padding:4px 9px;font-size:13px}
+.wd span.u{background:var(--hot);color:var(--hott)}
+.empty{color:var(--tx3);text-align:center;padding:30px 0;font-size:14px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;color:var(--tx2);padding:11px 0;font-size:13px;cursor:pointer}
+nav button.on{color:var(--ac);font-weight:700}
+.note{font-size:12px;color:var(--tx3);margin:4px 2px}
+</style>
+</head>
+<body>
+<header>
+  <h1>ショート ジャンル別ランキング</h1>
+  <div class="sub" id="upd"></div>
+  <div id="demo"></div>
+  <div class="chips" id="genres"></div>
+  <div class="chips" id="kinds"></div>
+  <div class="bar" id="sortbar">並び順
+    <select id="sort">
+      <option value="d24">1日の再生増</option>
+      <option value="vel">勢い（回/時）</option>
+      <option value="v">総再生</option>
+      <option value="l">いいね</option>
+      <option value="c">コメント</option>
+      <option value="c24">1日のコメント増</option>
+      <option value="lr">いいね率</option>
+      <option value="cr">コメント率</option>
+    </select>
+  </div>
+</header>
+<main id="main"></main>
+<nav>
+  <button data-v="rank" class="on">ランキング</button>
+  <button data-v="words">言葉まとめ</button>
+  <button data-v="cand">登録候補</button>
+</nav>
+<script src="data/data.js"></script>
+<script>
+const D = window.RANKING_DATA || null;
+const MINE = JSON.parse(localStorage.getItem("mine") || "[]");
+const isMine = ch => MINE.some(m => m && String(ch).includes(m));
+if (D) Object.values(D.genres).forEach(g => g.rows.forEach(r => r.mine = isMine(r.ch)));
+const S = {g: localStorage.getItem("g") || null, k: "すべて", sort: localStorage.getItem("sort") || "d24", view: "rank", open: null};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function fmt(n){ if(n==null) return "—"; n=Math.round(n); if(Math.abs(n)>=100000000) return (n/100000000).toFixed(1)+"億"; if(Math.abs(n)>=10000) return (n/10000).toFixed(n>=100000?0:1)+"万"; return n.toLocaleString(); }
+function age(h){ return h<24 ? Math.round(h)+"時間前" : Math.round(h/24)+"日前"; }
+const LABEL = {d24:"1日の再生増",vel:"勢い",v:"総再生",l:"いいね",c:"コメント",c24:"1日コメ増",lr:"いいね/1万回",cr:"コメ/1万回"};
+
+function init(){
+  if(!D){ $("main").innerHTML = '<div class="empty">まだデータがありません。<br>collect.py を実行してください。</div>'; return; }
+  $("upd").textContent = D.updated + " 更新";
+  if(D.demo) $("demo").innerHTML = '<div class="demo">デモ表示です。動画名・チャンネル名・数字はすべて架空です。</div>';
+  if(!S.g || !D.genres[S.g]) S.g = D.order[0];
+  $("sort").value = S.sort;
+  $("sort").onchange = e => { S.sort = e.target.value; localStorage.setItem("sort", S.sort); draw(); };
+  document.querySelectorAll("nav button").forEach(b => b.onclick = () => { S.view = b.dataset.v; document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x===b)); draw(); window.scrollTo(0,0); });
+  draw();
+}
+
+function chips(){
+  $("genres").innerHTML = D.order.filter(id => D.genres[id]).map(id => `<button class="chip ${id===S.g?"on":""}" data-g="${id}">${esc(D.genres[id].name)}</button>`).join("");
+  $("genres").querySelectorAll("button").forEach(b => b.onclick = () => { S.g = b.dataset.g; S.k = "すべて"; S.open = null; localStorage.setItem("g", S.g); draw(); });
+  const ks = (D.genres[S.g].kinds || []);
+  if(S.view === "rank" && ks.length){
+    $("kinds").style.display = "";
+    $("kinds").innerHTML = ["すべて", ...ks, "その他"].map(k => `<button class="chip sm ${k===S.k?"on":""}" data-k="${k}">${k}</button>`).join("");
+    $("kinds").querySelectorAll("button").forEach(b => b.onclick = () => { S.k = b.dataset.k; draw(); });
+  } else { $("kinds").style.display = "none"; $("kinds").innerHTML = ""; }
+  $("sortbar").style.display = S.view === "rank" ? "" : "none";
+}
+
+function draw(){
+  chips();
+  if(S.view === "words") return drawWords();
+  if(S.view === "cand") return drawCand();
+  const g = D.genres[S.g];
+  let rows = g.rows.filter(r => S.k === "すべて" || r.kind === S.k);
+  rows = [...rows].sort((a,b) => (b[S.sort]??0) - (a[S.sort]??0)).slice(0, D.top_n);
+  if(!rows.length){ $("main").innerHTML = '<div class="empty">この条件の動画はまだありません</div>'; return; }
+  const note = `<div class="note">平均：いいね ${g.lr_avg}／コメント ${g.cr_avg}（1万回あたり）。平均の1.5倍以上に「反応多め」の印</div>`;
+  $("main").innerHTML = note + rows.map((r,i) => {
+    let mv = "";
+    if(r.move === "new") mv = '<div class="mv nw">NEW</div>';
+    else if(typeof r.move === "number") mv = r.move>0 ? `<div class="mv up">▲${r.move}</div>` : r.move<0 ? `<div class="mv dn">▼${-r.move}</div>` : '<div class="mv" style="color:var(--tx3)">―</div>';
+    const tags = [];
+    if(r.mine) tags.push('<span class="tag me">自分</span>');
+    if(r.hot_cmt) tags.push('<span class="tag hot">コメント多め</span>');
+    if(r.hot_like) tags.push('<span class="tag hot">いいね多め</span>');
+    if(r.vel_prev && r.vel >= r.vel_prev*3) tags.push('<span class="tag hot">急上昇</span>');
+    if(!r.reg && !r.mine && S.g !== "_trending") tags.push('<span class="tag">未登録</span>');
+    if(r.kind) tags.push(`<span class="tag">${esc(r.kind)}</span>`);
+    const k = S.sort;
+    const cell = (key, val, lab) => `<div class="${key===k?"key":""}"><b>${val}</b>${lab}</div>`;
+    const third = ["lr","cr","c24","l"].includes(k) ? cell(k, k==="lr"||k==="cr" ? r[k] : fmt(r[k]), LABEL[k]) : cell("vel", fmt(r.vel), "勢い/時");
+    const det = S.open === r.id ? `<div class="det">
+      <div style="font-weight:600;margin-bottom:4px">いいねが多いコメント</div>
+      ${(r.top_comments||[]).length ? r.top_comments.map(c => `<div class="cm">${esc(c.text)}<br><small>♥ ${fmt(c.likes)}　返信 ${c.replies}</small></div>`).join("") : '<div class="cm"><small>まだ取得していません（朝の更新で取ります）</small></div>'}
+      <div style="margin-top:6px;color:var(--tx2)">いいね ${fmt(r.l)}（${r.lr}/1万回）・コメント ${fmt(r.c)}（${r.cr}/1万回）・1日のコメント増 ${fmt(r.c24)}</div>
+      <a class="open" href="https://www.youtube.com/shorts/${encodeURIComponent(r.id)}" target="_blank" rel="noopener">YouTubeで見る</a>
+    </div>` : "";
+    return `<div class="row ${r.mine?"mine":""}" data-id="${esc(r.id)}">
+      <div class="rk">${i+1}${mv}</div>
+      ${r.thumb ? `<img class="th" loading="lazy" src="${esc(r.thumb)}" alt="">` : '<div class="th"></div>'}
+      <div>
+        <p class="tt">${esc(r.t)}</p>
+        <p class="ch">${esc(r.ch)}${r.sub!=null?`（登録 ${fmt(r.sub)}）`:""}・${age(r.age_h)}</p>
+        <div class="tags">${tags.join("")}</div>
+        <div class="st">
+          ${cell("d24", (r.d24_est?"約":"+")+fmt(r.d24), "1日の再生")}
+          ${cell("v", fmt(r.v), "総再生")}
+          ${third}
+          ${cell("c", fmt(r.c), "コメント")}
+        </div>
+      </div>${det}</div>`;
+  }).join("");
+  $("main").querySelectorAll(".row").forEach(el => el.onclick = e => {
+    if(e.target.closest("a")) return;
+    S.open = S.open === el.dataset.id ? null : el.dataset.id; draw();
+  });
+}
+
+function drawWords(){
+  const w = D.words || {genres:{}};
+  const g = w.genres[S.g];
+  if(!g){ $("main").innerHTML = '<div class="empty">このジャンルの言葉まとめは、数日分たまると出ます</div>'; return; }
+  $("main").innerHTML = `
+    <div class="note">直近${w.days}日の上位${D.top_n}本から数えています。${w.has_prev?"赤は先週より増えた言葉":"先週分がたまると増減も出ます"}</div>
+    <div class="panel"><h2>タイトルによく出る言葉</h2><div class="wd">${g.titles.map(x => `<span class="${x.up?"u":""}">${esc(x.w)} ${x.n}${w.has_prev?`<small>（先週${x.prev}）</small>`:""}</span>`).join("") || "まだありません"}</div></div>
+    <div class="panel"><h2>人気コメントによく出る言葉</h2><div class="wd">${g.comments.map(x => `<span>${esc(x.w)} ${x.n}</span>`).join("") || "まだありません"}</div></div>`;
+}
+
+document.addEventListener("click", e => {
+  if (e.target.id !== "mineSave") return;
+  const v = document.getElementById("mineIn").value.split(/[,、]/).map(x => x.trim()).filter(Boolean);
+  localStorage.setItem("mine", JSON.stringify(v)); location.reload();
+});
+function drawCand(){
+  const c = D.candidates || [];
+  const name = id => (D.genres[id]||{}).name || id;
+  $("main").innerHTML = `<div class="note">登録していないのに、直近7日で2日以上 上位${D.top_n}に入ったチャンネルです。config.json の channels に名前を足すと見張り対象になります。</div>` +
+    (c.length ? c.map(x => `<div class="panel"><b>${esc(x.ch)}</b><div class="ch">${esc(name(x.genre))}・${x.days}日入った・最高${x.best}位</div>
+      <a class="open" href="https://www.youtube.com/channel/${encodeURIComponent(x.chId)}/shorts" target="_blank" rel="noopener">チャンネルを見る</a></div>`).join("")
+      : '<div class="empty">まだありません（2日分以上たまると出ます）</div>') +
+    `<div class="panel"><h2>自分のチャンネル</h2><div class="ch">名前の一部をカンマ区切りで。ここに入れた名前は、この端末の中だけに保存されます（公開されません）。</div>
+      <input id="mineIn" style="width:100%;margin:8px 0;padding:8px;font-size:14px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)" value="${esc(MINE.join(", "))}" placeholder="チャンネル名A, チャンネル名B">
+      <button class="chip" id="mineSave">保存</button></div>` +
+    `<div class="panel"><h2>見張っているチャンネル</h2>${(D.channels||[]).map(x => `<div class="ch">${esc(x.name)} → ${esc(x.title)}${x.exact?"":"（名前が完全一致しなかったので確認してください）"}</div>`).join("") || '<div class="ch">まだありません</div>'}</div>`;
+}
+
+init();
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+secrets.json
+*.tmp
+__pycache__/
+.claude/
