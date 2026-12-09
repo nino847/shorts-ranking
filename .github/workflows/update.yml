@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "full / refresh"
+        description: "full / refresh / test"
         default: "refresh"
 permissions:
   contents: write

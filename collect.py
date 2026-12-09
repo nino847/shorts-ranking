@@ -496,6 +496,26 @@ def notify(rankings, prev_ranks):
     return len(alerts)
 
 
+def notify_test():
+    """Discord に届くか確かめる用。各ボタンの1位を1通にまとめて送る。"""
+    hook = SECRETS.get("discord_webhook")
+    if not hook:
+        sys.exit("[テスト] discord_webhook が設定されていません")
+    s = open(os.path.join(DATA, "data.js"), encoding="utf-8").read()
+    d = json.loads(s[s.index("=") + 1:].rstrip().rstrip(";"))
+    lines = []
+    for gid in d["order"]:
+        g = d["genres"][gid]
+        if g["rows"]:
+            r = g["rows"][0]
+            lines.append(f"**{g['name']}** 1位: [{r['t'][:40]}](https://www.youtube.com/shorts/{r['id']}) 1日 +{r['d24']:,}")
+    embed = {"title": "テスト通知：届いていればOKです", "description": "\n".join(lines)[:4000]}
+    body = json.dumps({"username": "ショート急上昇", "embeds": [embed]}).encode("utf-8")
+    req = urllib.request.Request(hook, data=body, headers={"Content-Type": "application/json", "User-Agent": "shorts-ranking/1.0"})
+    urllib.request.urlopen(req, timeout=20).read()
+    print("[テスト] Discord に送りました")
+
+
 # ---------- 出力 ----------
 def write_outputs(rankings, mode, demo=False):
     today_key = datetime.now(JST).strftime("%Y-%m-%d")
@@ -645,6 +665,8 @@ if __name__ == "__main__":
     m = sys.argv[1] if len(sys.argv) > 1 else "full"
     if m == "demo":
         demo()
+    elif m == "test":
+        notify_test()
     elif m in ("full", "refresh"):
         run(m)
     else:
