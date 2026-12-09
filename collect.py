@@ -666,12 +666,24 @@ def demo():
 
 
 if __name__ == "__main__":
-    m = sys.argv[1] if len(sys.argv) > 1 else "full"
-    if m == "demo":
-        demo()
-    elif m == "test":
-        notify_test()
-    elif m in ("full", "refresh"):
-        run(m)
-    else:
-        sys.exit(__doc__)
+    import unicodedata, traceback
+    m = unicodedata.normalize("NFKC", sys.argv[1] if len(sys.argv) > 1 else "full").strip().lower()
+    gh = os.environ.get("GITHUB_ACTIONS") == "true"
+    try:
+        if m == "demo":
+            demo()
+        elif m.startswith("test") or m.startswith("テスト") or m.startswith("てすと"):
+            notify_test()
+        elif m in ("full", "refresh"):
+            run(m)
+        else:
+            raise SystemExit(f"mode が分かりません: {m!r}（full / refresh / test のどれか）")
+    except SystemExit as e:
+        if e.code not in (None, 0):
+            print(f"::error::{e.code}" if gh else e.code)
+            sys.exit(1)
+    except Exception as e:
+        traceback.print_exc()
+        if gh:
+            print(f"::error::{type(e).__name__}: {str(e)[:300]}")
+        sys.exit(1)
