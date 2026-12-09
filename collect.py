@@ -512,7 +512,11 @@ def notify_test():
     embed = {"title": "テスト通知：届いていればOKです", "description": "\n".join(lines)[:4000]}
     body = json.dumps({"username": "ショート急上昇", "embeds": [embed]}).encode("utf-8")
     req = urllib.request.Request(hook, data=body, headers={"Content-Type": "application/json", "User-Agent": "shorts-ranking/1.0"})
-    urllib.request.urlopen(req, timeout=20).read()
+    try:
+        urllib.request.urlopen(req, timeout=20).read()
+    except urllib.error.HTTPError as e:
+        hint = "ウェブフックが見つかりません。Discordで作り直した場合は、GitHubの DISCORD_WEBHOOK を新しいURLに貼り替えてください" if e.code in (401, 404) else ""
+        sys.exit(f"[テスト] 送信失敗 HTTP {e.code} {hint}")
     print("[テスト] Discord に送りました")
 
 
