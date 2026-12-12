@@ -355,8 +355,13 @@ def fetch_top_comments(rankings, store):
                 continue
             if r["c"] == 0:
                 continue
-            res = api("commentThreads", 1, part="snippet", videoId=r["id"], order="relevance",
-                      maxResults=5, textFormat="plainText")
+            try:
+                res = api("commentThreads", 1, part="snippet", videoId=r["id"], order="relevance",
+                          maxResults=5, textFormat="plainText")
+            except (RuntimeError, urllib.error.URLError) as e:
+                # コメントは飾りなので、1本取れないだけで更新全体を止めない（2026-12-12の朝に400で停止した）
+                print(f"[コメント] {r['id']} は取れないので飛ばします: {' '.join(str(e).split())[:200]}")
+                continue
             cs = []
             for it in res.get("items", []):
                 s = it["snippet"]["topLevelComment"]["snippet"]
